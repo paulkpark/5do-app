@@ -439,14 +439,14 @@ function cvar(v) {
         card4: ['Moon · Schumann · Cosmic Signal', 'Moon phase · zodiac · illumination, Earth\'s fundamental 7.83 Hz <strong>Schumann resonance live chart</strong>, and the <strong>Cosmic Signal</strong> — a sonification of live space-weather data you can actually listen to.'],
         enter: '▶ OPEN MONITOR', skip: 'Skip ›',
         subEn: 'REAL-TIME SUN · MOON · PLANET · EARTH RESONANCE',
-        subKo: '실시간 태양 · 달 · 행성 · 지구 공명 모니터링',
+        subKo: '',  // the Korean echo line is for Korean readers only
       },
     }[lang];
     document.getElementById('introTitle').textContent = t.title;
     document.getElementById('introSub').textContent = t.sub;
     document.getElementById('introTag').textContent = t.tag;
     document.getElementById('card1Title').textContent = t.card1[0];
-    document.getElementById('card1Body').textContent = t.card1[1];
+    document.getElementById('card1Body').innerHTML = t.card1[1];  // carries <strong>, like card4
     document.getElementById('card2Title').textContent = t.card2[0];
     document.getElementById('card2Body').textContent = t.card2[1];
     document.getElementById('card3Title').textContent = t.card3[0];
@@ -456,7 +456,8 @@ function cvar(v) {
     enterBtn.textContent = t.enter;
     skipBtn.textContent = t.skip;
     document.getElementById('splashSubEn').textContent = t.subEn;
-    document.getElementById('splashSubKo').textContent = t.subKo;
+    const subKo = document.getElementById('splashSubKo');
+    subKo.textContent = t.subKo; subKo.hidden = !t.subKo;
   }
   localizeIntro();
   // Expose for later lang-source updates (IP detect / parent message)
@@ -651,10 +652,10 @@ function cvar(v) {
       <canvas id="sigScope" style="width:100%;height:90px;display:block;border-radius:8px;background:linear-gradient(180deg,rgba(124,92,252,.06) 0%,rgba(5,8,16,.4) 100%);margin-bottom:10px"></canvas>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;font-size:11px;color:var(--muted);font-family:'SF Mono',monospace">
         <div style="padding:6px 10px;background:rgba(74,222,128,.06);border-radius:6px"><strong style="color:var(--success)">Kp</strong> → <span data-i18n="signal.mapkp">드론 피치</span></div>
-        <div style="padding:6px 10px;background:rgba(62,207,207,.06);border-radius:6px"><strong style="color:var(--secondary)">솔라풍</strong> → <span data-i18n="signal.mapwind">노이즈 밝기</span></div>
+        <div style="padding:6px 10px;background:rgba(62,207,207,.06);border-radius:6px"><strong style="color:var(--secondary)" data-i18n="signal.srcwind">솔라풍</strong> → <span data-i18n="signal.mapwind">노이즈 밝기</span></div>
         <div style="padding:6px 10px;background:rgba(255,138,101,.06);border-radius:6px"><strong style="color:#FF8A65">Bz</strong> → <span data-i18n="signal.mapbz">스테레오</span></div>
-        <div style="padding:6px 10px;background:rgba(248,113,113,.06);border-radius:6px"><strong style="color:var(--error)">X선</strong> → <span data-i18n="signal.mapxray">펄스</span></div>
-        <div style="padding:6px 10px;background:rgba(155,127,255,.06);border-radius:6px"><strong style="color:var(--qtx-light)">슈만</strong> → <span data-i18n="signal.mapsch">엔벨롭</span></div>
+        <div style="padding:6px 10px;background:rgba(248,113,113,.06);border-radius:6px"><strong style="color:var(--error)" data-i18n="signal.srcxray">X선</strong> → <span data-i18n="signal.mapxray">펄스</span></div>
+        <div style="padding:6px 10px;background:rgba(155,127,255,.06);border-radius:6px"><strong style="color:var(--qtx-light)" data-i18n="signal.srcsch">슈만</strong> → <span data-i18n="signal.mapsch">엔벨롭</span></div>
       </div>
     </div>
 
@@ -800,6 +801,7 @@ const I18N = {
     'signal.mapbz':'스테레오',
     'signal.mapxray':'펄스',
     'signal.mapsch':'엔벨롭',
+    'signal.srcwind':'솔라풍','signal.srcxray':'X선','signal.srcsch':'슈만',
     'schumann.now':'지금',
     'schumann.base':'기준',
     'schumann.live':'실시간',
@@ -865,6 +867,7 @@ const I18N = {
     'signal.mapbz':'stereo',
     'signal.mapxray':'pulse',
     'signal.mapsch':'envelope',
+    'signal.srcwind':'Solar wind','signal.srcxray':'X-ray','signal.srcsch':'Schumann',
     'schumann.now':'now',
     'schumann.base':'Base',
     'schumann.live':'Live',
