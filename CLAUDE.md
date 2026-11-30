@@ -152,6 +152,9 @@ STRIPE_WEBHOOK_SECRET      # Webhook signature verification
 STRIPE_PRICE_MONTHLY       # Stripe price ID for monthly plan
 STRIPE_PRICE_YEARLY        # Stripe price ID for yearly plan
 ANTHROPIC_API_KEY          # Claude API for Akashic analysis
+KAKAO_REST_KEY             # Kakao Local keyword search for the wellness finder
+                           # (/api/wellness/nearby). Unset = finder page shows a
+                           # setup notice; nothing else changes.
 NATAL_HOSTS                # Comma-separated hosts for 5DOracle — every form it
                            # answers on (apex and www, each domain). Unset = the
                            # standalone app is simply not reachable; nothing

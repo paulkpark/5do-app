@@ -4842,6 +4842,14 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     if (e.data?.type === 'stopTrack') {
       try { if (typeof player !== 'undefined' && player) { player.pause(); } } catch(_){}
     }
+    // Sub-app (wellness finder) asks to open a library folder — the place's paired frequency
+    if (e.data?.type === 'openFolder' && typeof e.data.folder === 'string' && /^[A-Za-z0-9_]+$/.test(e.data.folder)) {
+      try {
+        if (typeof showPage === 'function') showPage('lib');
+        STATE.path = e.data.folder;
+        if (typeof renderStrip === 'function') renderStrip();
+      } catch (err) { console.warn('[openFolder msg]', err); }
+    }
     // Sub-app requests track playback
     if (e.data?.type === 'playTrack' && e.data.folder && e.data.file) {
       try {

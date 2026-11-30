@@ -9,6 +9,7 @@ import crypto from 'crypto';
 import { Resend } from 'resend';
 import { getCosmicState, getKstDateString } from './services/cosmic.js';
 import { getCosmicLive } from './services/cosmic-live.js';
+import { parseNearbyQuery, createNearbySearch, WELLNESS_CATEGORIES } from './services/wellness.js';
 import { computeProPrice, customerKeyFor, renewalAmount } from './services/pricing.js';
 import { isProEffective, billingStalledDays, BILLING_GRACE_DAYS } from './services/tier.js';
 import { classifySendResult } from './services/email-result.js';
@@ -315,6 +316,31 @@ app.get('/api/cosmic/live', async (req, res) => {
   } catch (e) {
     console.error('[CosmicLive] error:', e.message);
     res.status(500).json({ error: e.message });
+  }
+});
+
+// ─── Wellness Finder (nearby places via Kakao Local, server-cached 10 min) ───
+// The browser never sees the Kakao key, and the server never stores the user's
+// coordinates: they arrive as query parameters, feed the upstream search and
+// the cache key (rounded to ~100 m), and are gone. Keeping it that way is what
+// keeps this out of 위치정보법's "location-based service provider" registration
+// for now — see docs/wellness-finder-design.md §6 before changing it.
+const wellnessNearby = createNearbySearch({ apiKey: (process.env.KAKAO_REST_KEY || '').trim() });
+app.get('/api/wellness/categories', (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.json({ categories: WELLNESS_CATEGORIES.map(({ keywords, ...c }) => c), configured: wellnessNearby.configured });
+});
+app.get('/api/wellness/nearby', async (req, res) => {
+  if (!wellnessNearby.configured) return res.status(501).json({ error: 'not_configured', hint: 'set KAKAO_REST_KEY' });
+  const q = parseNearbyQuery(req.query);
+  if (q.error) return res.status(400).json({ error: q.error });
+  try {
+    const data = await wellnessNearby.search(q);
+    res.set('Cache-Control', 'private, max-age=60');
+    res.json(data);
+  } catch (e) {
+    console.error('[Wellness] nearby error:', e.message);
+    res.status(502).json({ error: 'upstream_failed' });
   }
 });
 
