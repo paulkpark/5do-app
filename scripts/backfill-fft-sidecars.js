@@ -11,6 +11,8 @@
 //   node scripts/backfill-fft-sidecars.js --limit 5            # first 5 missing
 //   node scripts/backfill-fft-sidecars.js --force              # re-bake even if sidecar exists
 //   node scripts/backfill-fft-sidecars.js --concurrency 3      # parallel HEAD probes (default 5)
+//   node scripts/backfill-fft-sidecars.js --keys list.txt      # re-bake exactly these keys
+//                                                             # (one Folder/name.mp3 per line), e.g. after the audio was replaced
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -73,7 +75,8 @@ async function probeMissing(tracks, concurrency = 5) {
 }
 
 async function downloadMp3(trackKey, tmpDir) {
-  const url = `${PUBLIC_BASE}/${encodeKey(trackKey)}`;
+  // cache-busting query: a replaced file stays cached at the CDN for up to an hour
+  const url = `${PUBLIC_BASE}/${encodeKey(trackKey)}?v=${Date.now()}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`download ${trackKey} failed: ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
@@ -181,8 +184,15 @@ async function main() {
   const tracks = listAudioTracks(meta);
   console.log(`Found ${tracks.length} audio tracks in meta.json`);
 
+  const keysFlag = args.indexOf('--keys');
   let toProcess;
-  if (force) {
+  if (keysFlag >= 0) {
+    const wanted = (await fs.readFile(args[keysFlag + 1], 'utf8')).split('\n').map((l) => l.trim()).filter(Boolean);
+    const unknown = wanted.filter((k) => !tracks.includes(k));
+    if (unknown.length) console.log(`Not in meta.json, skipped: ${unknown.join(', ')}`);
+    toProcess = wanted.filter((k) => tracks.includes(k));
+    console.log(`Re-baking ${toProcess.length} listed tracks`);
+  } else if (force) {
     toProcess = tracks;
     console.log('Skipping HEAD probes (force mode)');
   } else {
