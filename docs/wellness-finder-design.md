@@ -152,7 +152,7 @@ server.js
 - `services/wellness.js` — 카테고리·키워드·제외 규칙·병합·캐시(≈100 m 격자, 10분)
 - `GET /api/wellness/categories`, `GET /api/wellness/nearby?lat&lng&radius&categories` (키 없으면 501)
 - `public/wellness/` — 플레인 페이지. Leaflet은 `vendor/`에 동봉, 타일은 OSM(프로토타입 한정)
-- 5DO 쪽: iframe 메시지 `openFolder`로 장소의 짝 주파수 폴더를 연다 (`5do.html` 7줄)
+- 5DO 쪽: **6번째 탭 "웰니스"** (`tabWellness` → `pageWellness` iframe). **한국어 UI에서만 표시** — `data-lang-only="ko"`를 `applyLang()`이 적용하고, 영어로 전환하면 탭·페이지 모두 닫힌다(데이터가 한국 한정이므로). 로그인 불필요. 장소의 짝 주파수 폴더는 iframe 메시지 `openFolder`로 연다
 - 서버는 좌표를 저장하지 않는다 (테스트가 고정)
 - 필요한 설정: Kakao Developers 앱 → REST API 키 → `KAKAO_REST_KEY`
 

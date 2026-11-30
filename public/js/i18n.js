@@ -156,6 +156,8 @@ const I18N = {
     'tab.insightShort':'분석',
     'tab.ce5Short':'명상',
     'tab.cosmicShort':'코스믹',
+    'tab.wellness':'주변 웰니스',
+    'tab.wellnessShort':'웰니스',
     'gen.splash.subtitle':'주파수 · 파형 · 하모닉스 · 실시간 측정',
     'gen.intro.title':'주파수 생성기 + 측정기',
     'gen.intro.subtitle':'소리를 만들고, 그 자리에서 측정까지',
@@ -292,6 +294,8 @@ const I18N = {
     'tab.insightShort':'Analysis',
     'tab.ce5Short':'Meditate',
     'tab.cosmicShort':'Cosmic',
+    'tab.wellness':'Wellness nearby',
+    'tab.wellnessShort':'Wellness',
     'gen.splash.subtitle':'Frequency · Waveform · Harmonics · Live Measurement',
     'gen.intro.title':'Frequency Generator + Meter',
     'gen.intro.subtitle':'Make sound, and measure it on the spot',
@@ -390,6 +394,12 @@ function applyLang() {
     if (!val) return;
     el.setAttribute('aria-label', val);
     el.setAttribute('title', val);
+  });
+
+  // Elements that exist for one language only (data-lang-only="ko"): the
+  // wellness finder tab, whose data source covers Korea alone.
+  document.querySelectorAll('[data-lang-only]').forEach(el => {
+    el.classList.toggle('hidden', el.getAttribute('data-lang-only') !== LANG);
   });
 
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {

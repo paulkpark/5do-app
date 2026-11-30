@@ -24,15 +24,21 @@ const i18n = fs.readFileSync(new URL('../public/js/i18n.js', import.meta.url), '
 const navBlock = html.slice(html.indexOf('<nav class="tab-bar">'),
                             html.indexOf('</nav>', html.indexOf('<nav class="tab-bar">')));
 
-test('there are exactly five tabs', () => {
+test('five tabs for everyone, plus the wellness finder for the Korean UI only', () => {
   const ids = [...navBlock.matchAll(/<button id="(tab[A-Za-z0-9]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['tabLibrary', 'tabGenerator', 'tabInsight', 'tabCe5', 'tabCosmic']);
+  assert.deepEqual(ids, ['tabLibrary', 'tabGenerator', 'tabInsight', 'tabCe5', 'tabCosmic', 'tabWellness']);
+  // The finder's data (Kakao Local) covers Korea alone, so the tab is gated to
+  // the ko UI: hidden in the markup, shown by applyLang() via data-lang-only.
+  assert.match(navBlock, /<button id="tabWellness" class="tab hidden" data-lang-only="ko"/);
+  assert.match(i18n, /\[data-lang-only\]/, 'applyLang() does not apply data-lang-only');
+  assert.doesNotMatch(navBlock, /<button id="tab(?!Wellness)[A-Za-z0-9]+"[^>]*data-lang-only/,
+    'no other tab may be language-gated');
 });
 
 test('every tab carries a VISIBLE label, not just an aria-label', () => {
   // This is the whole reason the bar was unreadable.
   const labels = [...navBlock.matchAll(/<span class="tab-label" data-i18n="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(labels.length, 5, 'a tab is missing its text label');
+  assert.equal(labels.length, 6, 'a tab is missing its text label');
   for (const key of labels) {
     for (const lang of ['ko', 'en']) {
       const block = i18n.slice(i18n.indexOf(`'${lang}': {`));
@@ -42,7 +48,7 @@ test('every tab carries a VISIBLE label, not just an aria-label', () => {
 });
 
 test('the labels are the SHORT forms — five of them share 390px', () => {
-  for (const [key, max] of [['tab.libraryShort', 4], ['tab.insightShort', 4], ['tab.cosmicShort', 4]]) {
+  for (const [key, max] of [['tab.libraryShort', 4], ['tab.insightShort', 4], ['tab.cosmicShort', 4], ['tab.wellnessShort', 4]]) {
     const m = i18n.match(new RegExp(`'${key.replace('.', '\\.')}':'([^']+)'`));
     assert.ok(m, `${key} missing`);
     assert.ok(m[1].length <= max, `${key} = "${m[1]}" is too long for a fifth of the bar`);
