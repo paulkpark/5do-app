@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>간단 오행 · 차크라 밸런스 — 5DO</title>
+<meta name="description" content="생년월일로 보는 나의 오행 분포와 베딕 점성학 차크라 밸런스 아키타입. 무료, 입력 정보는 기기 밖으로 나가지 않습니다."/>
+<meta property="og:title" content="간단 오행 · 차크라 밸런스 — 5DO"/>
+<meta property="og:description" content="타고난 다섯 기운의 분포와 차크라 아키타입을 무료로 확인해 보세요."/>
+<meta property="og:url" content="https://www.5do.app/ohaeng"/>
+<meta property="og:type" content="website"/>
+<meta name="theme-color" content="#060A12"/>
+<link rel="canonical" href="https://www.5do.app/ohaeng"/>
+<link rel="icon" href="/icons/5do-icon-192.png"/>
+<!-- The 5DO palette (declarations only). This page is both a standalone
+     site and an <iframe> in 5do.html's 분석 tab, so it must look like the
+     app in both places. -->
+<link rel="stylesheet" href="/css/tokens.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:var(--bg);color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI','Noto Sans KR',sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+  body{padding:var(--s-4) var(--s-4) calc(var(--s-6) + env(safe-area-inset-bottom));
+    background:radial-gradient(ellipse at top,var(--tint-weak) 0%,transparent 55%),var(--bg);background-attachment:fixed;min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto}
+  [hidden]{display:none!important}
+  button,select,input{font:inherit;color:inherit}
+
+  /* header — standalone only */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-bottom:var(--s-5)}
+  .brand{display:flex;align-items:baseline;gap:var(--s-2);color:var(--text-primary);text-decoration:none}
+  .brand b{font-weight:800;font-size:var(--t-title);letter-spacing:-.5px}
+  .brand span{font-size:var(--t-caption);color:var(--text-secondary)}
+  .lang-pick{display:flex;gap:2px;padding:3px;border-radius:var(--r-pill);background:var(--glass);border:1px solid var(--glass-border)}
+  .lang-pick button{min-width:var(--tap);min-height:32px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--text-secondary);font-size:var(--t-caption);font-weight:600;cursor:pointer}
+  .lang-pick button[aria-pressed="true"]{background:var(--tint);color:var(--primary)}
+  .embed .top{display:none}
+  .embed body{padding-top:var(--s-4)}
+
+  .hero{margin:var(--s-2) 0 var(--s-5)}
+  .hero h1{font-size:var(--t-display);font-weight:800;letter-spacing:-.8px;line-height:1.2;margin-bottom:var(--s-2)}
+  .hero p{color:var(--text-secondary);font-size:var(--t-caption);line-height:1.7}
+
+  .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-5) var(--s-4);margin-bottom:var(--s-4)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);flex-wrap:wrap;margin-bottom:var(--s-4)}
+  .card-title{font-size:var(--t-caption);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-secondary)}
+  .card > .card-title{margin-bottom:var(--s-4)}
+  .card-kicker{font-size:var(--t-caption);font-weight:700;color:var(--text-secondary);margin-bottom:var(--s-1)}
+  .tag{font-size:var(--t-caption);color:var(--text-secondary)}
+  .muted{color:var(--text-secondary)}
+  .small{font-size:var(--t-caption)}
+  .center{text-align:center}
+  .eyebrow{font-size:var(--t-caption);color:var(--primary);font-weight:700;letter-spacing:1px;margin:0 0 var(--s-3)}
+
+  /* form */
+  .field{margin-bottom:var(--s-4)}
+  .field > label,.field > .lbl{display:block;font-size:var(--t-caption);font-weight:600;color:var(--text-secondary);margin-bottom:var(--s-2)}
+  .input,select{width:100%;height:48px;padding:0 var(--s-3);border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);font-size:var(--t-body);appearance:none;-webkit-appearance:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--text-secondary) 50%),linear-gradient(135deg,var(--text-secondary) 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:var(--s-6)}
+  .input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--tint)}
+  .row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:var(--s-2)}
+  .seg{display:flex;padding:3px;gap:3px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--border)}
+  .seg label{flex:1;position:relative}
+  .seg input{position:absolute;opacity:0;inset:0}
+  .seg span{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:var(--r-pill);font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all var(--transition)}
+  .seg input:checked + span{background:var(--tint-strong);color:var(--text-primary)}
+  .seg input:focus-visible + span{outline:2px solid var(--primary)}
+  .check{display:inline-flex;align-items:center;gap:var(--s-2);min-height:var(--tap);font-size:var(--t-caption);color:var(--text-secondary);cursor:pointer}
+  .check input{width:20px;height:20px;accent-color:var(--primary)}
+  .hint{font-size:var(--t-caption);color:var(--text-secondary);margin-top:var(--s-2)}
+  .err{color:var(--error);font-size:var(--t-caption);min-height:1.2em;margin-bottom:var(--s-2)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s-5);border-radius:var(--r-pill);font-weight:700;font-size:var(--t-body);border:1px solid transparent;cursor:pointer;text-decoration:none;transition:transform var(--transition),background var(--transition)}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{width:100%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:var(--bg)}
+  .btn-ghost{background:var(--glass);border-color:var(--border);color:var(--text-primary)}
+
+  /* result */
+  #result{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+  #result.in{opacity:1;transform:none}
+  .pillars{display:flex;gap:var(--s-2)}
+  .pillar{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--s-3) 0;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border)}
+  .pillar.is-day{border-color:var(--tint-strong);background:var(--tint-weak)}
+  .pillar-head{font-size:var(--t-caption);color:var(--text-secondary);margin-bottom:var(--s-1)}
+  .pillar-ch{font-family:'Noto Serif KR','Songti SC',serif;font-size:var(--t-display);font-weight:700;line-height:1.15}
+  .pillar-ko{font-size:var(--t-caption);color:var(--text-secondary);margin-top:var(--s-1)}
+
+  .essence{display:flex;gap:var(--s-4);align-items:flex-start;border-color:color-mix(in srgb,var(--el) 35%,var(--border));background:linear-gradient(135deg,color-mix(in srgb,var(--el) 10%,var(--bg-card)),var(--bg-card))}
+  .essence-icon{font-size:40px;line-height:1}
+  .essence-title{font-size:var(--t-title);font-weight:700;letter-spacing:-.3px;margin-bottom:var(--s-2)}
+  .essence p + p{margin-top:var(--s-2)}
+
+  .bars{display:flex;flex-direction:column;gap:var(--s-3)}
+  .bar-row{display:grid;grid-template-columns:112px 1fr auto;align-items:center;gap:var(--s-3)}
+  .bar-label{display:flex;align-items:center;gap:var(--s-1);font-weight:600;font-size:var(--t-caption);white-space:nowrap}
+  .bar-track{height:10px;border-radius:var(--r-pill);background:var(--wash);overflow:hidden}
+  .bar-fill{display:block;height:100%;width:0;border-radius:var(--r-pill);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  #result.in .bar-fill{width:var(--w)}
+  .bar-val{font-size:var(--t-caption);color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .badge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:var(--r-pill);margin-left:var(--s-1)}
+  .badge-none{background:var(--error-tint);color:var(--error)}
+  .badge-many{background:var(--tint);color:var(--primary)}
+
+  .need{border-color:color-mix(in srgb,var(--el) 40%,var(--border));background:linear-gradient(180deg,color-mix(in srgb,var(--el) 12%,var(--bg-card)),var(--bg-card) 60%)}
+  .need-icon{font-size:44px;text-align:center;line-height:1;margin-bottom:var(--s-2)}
+  .need-title{font-size:var(--t-title);font-weight:700;text-align:center;margin-bottom:var(--s-2)}
+  .need-title b{color:var(--el)}
+  .sub{font-size:var(--t-caption);font-weight:700;color:var(--text-secondary);margin:var(--s-5) 0 var(--s-2)}
+  .list{list-style:none;display:flex;flex-direction:column;gap:var(--s-2)}
+  .list li{padding-left:var(--s-4);position:relative}
+  .list li::before{content:'';position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--el)}
+  .facts{display:grid;grid-template-columns:auto 1fr;gap:var(--s-2) var(--s-4)}
+  .facts dt{font-size:var(--t-caption);color:var(--text-secondary);padding-top:2px}
+  .facts dd{font-size:var(--t-body)}
+
+  .track{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:56px;margin-top:var(--s-2);padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);cursor:pointer;text-align:left}
+  .track:hover{border-color:var(--border-hover)}
+  .track-play{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:50%;background:var(--tint);color:var(--primary);font-size:12px}
+  .track-name{flex:1;font-weight:600}
+  .track-cta{font-size:var(--t-caption);color:var(--primary);font-weight:700;white-space:nowrap}
+
+  .arch{padding:var(--s-4);border-radius:var(--r-sm);margin-bottom:var(--s-4);background:linear-gradient(135deg,color-mix(in srgb,var(--ch) 18%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--ch) 40%,var(--border))}
+  .arch-name{font-size:var(--t-display);font-weight:800;letter-spacing:-.6px;line-height:1.2}
+  .arch-sub{font-size:var(--t-caption);color:var(--ch);font-weight:700;margin:var(--s-1) 0 var(--s-2)}
+  .chakra-bars{display:flex;flex-direction:column;gap:var(--s-3)}
+  .ch-row{display:grid;grid-template-columns:12px 112px 1fr 28px;align-items:center;gap:var(--s-2)}
+  .ch-dot{width:10px;height:10px;border-radius:50%}
+  .ch-name{font-weight:600;font-size:var(--t-caption);line-height:1.3}
+  .ch-name small{display:block;font-weight:400;color:var(--text-secondary);font-size:11px}
+  .ch-row .bar-val{text-align:right}
+  .ch-row.is-lead .ch-name{color:var(--text-primary)}
+  .grow{margin-top:var(--s-5);padding-top:var(--s-4);border-top:1px solid var(--border)}
+  .grow-name{font-size:var(--t-title);font-weight:700;margin-bottom:var(--s-1)}
+  .grow-name .muted{font-size:var(--t-caption);font-weight:400}
+  .note{margin-top:var(--s-4);font-size:var(--t-caption);color:var(--warning)}
+  .how{margin-top:var(--s-4);border-top:1px solid var(--border);padding-top:var(--s-3)}
+  .how summary{cursor:pointer;font-size:var(--t-caption);font-weight:700;color:var(--text-secondary);min-height:var(--tap);display:flex;align-items:center}
+  .how p{font-size:var(--t-caption);color:var(--text-secondary);line-height:1.7;margin-top:var(--s-2)}
+  .how b{color:var(--text-primary)}
+
+  .disclaimer{font-size:var(--t-caption);color:var(--text-secondary);line-height:1.7;margin:var(--s-2) 0 var(--s-4);padding:0 var(--s-1)}
+  .actions{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+  .actions .btn{flex:1 1 140px}
+  .actions .btn-primary{flex-basis:100%}
+  footer{margin-top:var(--s-6);text-align:center;font-size:var(--t-caption);color:var(--text-tertiary)}
+  footer a{color:var(--text-secondary)}
+  .embed footer{display:none}
+
+  @media (prefers-reduced-motion: reduce){
+    #result,.bar-fill,.btn{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="https://www.5do.app/"><b>5DO</b><span data-t="title">간단 오행</span></a>
+    <div class="lang-pick" role="group" aria-label="Language">
+      <button type="button" data-lang="ko" aria-pressed="true">한국어</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <h1 data-t="heroTitle">나의 오행과 차크라 밸런스</h1>
+    <p data-t="heroSub"></p>
+  </section>
+
+  <form class="card" id="form" novalidate>
+    <div class="field">
+      <label for="fname" data-t="name">이름</label>
+      <input class="input" id="fname" type="text" maxlength="30" autocomplete="nickname"/>
+    </div>
+    <div class="field">
+      <span class="lbl" data-t="cal">달력</span>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="cal" id="calSolar" value="solar" checked/><span data-t="solar">양력</span></label>
+        <label><input type="radio" name="cal" id="calLunar" value="lunar"/><span data-t="lunar">음력</span></label>
+      </div>
+      <div id="leapRow" hidden><label class="check"><input type="checkbox" id="fleap"/><span data-t="leap">윤달</span></label></div>
+    </div>
+    <div class="field">
+      <span class="lbl" data-t="birth">생년월일</span>
+      <div class="row3">
+        <select id="fy" aria-label="Year"></select>
+        <select id="fm" aria-label="Month"></select>
+        <select id="fd" aria-label="Day"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="ft" data-t="time">태어난 시간</label>
+      <select id="ft"></select>
+      <p class="hint" data-t="timeHint"></p>
+    </div>
+    <p class="err" id="formErr" role="alert"></p>
+    <button class="btn btn-primary" type="submit" data-t="go">분석하기</button>
+  </form>
+
+  <div id="result" hidden aria-live="polite"></div>
+
+  <footer>© 5DO · <a href="https://www.5do.app/">www.5do.app</a></footer>
+</div>
+
+<!-- Engines: the same files 5DO Soul Code runs (saju-data.js, vedic-data.js),
+     not copies. astronomy-engine and korean-lunar-calendar are vendored
+     byte-for-byte (see /js/vendor/README.md). -->
+<script src="/js/vendor/astronomy-engine-2.1.19.min.js"></script>
+<script src="/js/vendor/korean-lunar-calendar-0.3.6.min.js"></script>
+<script src="/akashic-frequency/saju-data.js"></script>
+<script src="/akashic-frequency/vedic-data.js"></script>
+<script src="/js/ohaeng-core.js"></script>
+<script src="/js/ohaeng-ui.js"></script>
+</body>
+</html>

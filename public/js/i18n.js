@@ -147,6 +147,7 @@ const I18N = {
     'tab.ce5':'가이드 명상',
     'tab.cosmic':'코스믹 모니터',
     'tab.biofield':'바이오피드백',
+    'tab.ohaeng':'간단 오행',
     'tab.insight':'분석',
     // Bottom-bar labels. Five of these share 390px, so they are the SHORT
     // forms — the long names above are still used for tooltips and sub-tabs.
@@ -286,6 +287,7 @@ const I18N = {
     'tab.ce5':'Guided Meditation',
     'tab.cosmic':'Cosmic Monitor',
     'tab.biofield':'Biofeedback',
+    'tab.ohaeng':'Five Elements',
     'tab.insight':'Analysis',
     'tab.libraryShort':'Tracks',
     'tab.generatorShort':'Generator',

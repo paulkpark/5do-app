@@ -115,11 +115,21 @@ test('opening the tab lands a free user on the page they can use', () => {
   assert.match(h, /if \(akashicOk\) showPage\('akashic'\); else showPage\('biofield'\)/);
 });
 
-test('both sub-pages light the same tab', () => {
+test('간단 오행 is free and needs no sign-in', () => {
+  // A signed-out visitor opening 분석 lands on 간단 오행, not a sign-in wall,
+  // and its sub-tab carries no gate at all.
+  const h = html.slice(html.indexOf("$('#tabInsight')"), html.indexOf("$('#subTabAkashic')"));
+  assert.match(h, /if \(!window\.APP_USER\) \{ showPage\('ohaeng'\); return; \}/);
+  assert.match(html, /\$\('#subTabOhaeng'\)\.addEventListener\('click', \(\) => showPage\('ohaeng'\)\)/);
+  assert.match(html, /fr\.src = '\/ohaeng\?embed=1&lang=' \+ LANG/);
+});
+
+test('every sub-page lights the same tab', () => {
   const fn = html.slice(html.indexOf('function showPage(which)'), html.indexOf('// Akashic iframe'));
   assert.match(fn, /akashic: 'tabInsight'/);
   assert.match(fn, /biofield: 'tabInsight'/);
-  assert.match(fn, /const inInsight = \(which === 'akashic' \|\| which === 'biofield'\)/);
+  assert.match(fn, /ohaeng: 'tabInsight'/);
+  assert.match(fn, /const inInsight = \(which === 'akashic' \|\| which === 'biofield' \|\| which === 'ohaeng'\)/);
   assert.match(fn, /wrap\.classList\.toggle\('hidden', !inInsight\)/);
 });
 

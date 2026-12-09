@@ -1069,12 +1069,20 @@
               aria-controls="pageAkashic" data-i18n="tab.akashic">소울 코드</button>
       <button id="subTabBiofield" class="inner-tab" role="tab" aria-selected="false"
               aria-controls="pageBiofield" data-i18n="tab.biofield">바이오피드백</button>
+      <button id="subTabOhaeng" class="inner-tab" role="tab" aria-selected="false"
+              aria-controls="pageOhaeng" data-i18n="tab.ohaeng">간단 오행</button>
     </div>
   <section id="pageAkashic" class="hidden" style="position:relative;width:100%;height:var(--h-inner-page);overflow:hidden">
     <iframe id="akashicFrame" allow="autoplay; fullscreen" style="width:100%;height:100%;border:none" src="about:blank"></iframe>
   </section>
   <section id="pageBiofield" class="hidden" style="position:relative;width:100%;height:var(--h-inner-page);overflow:hidden">
     <iframe id="biofieldFrame" allow="camera; microphone" style="width:100%;height:100%;border:none" src="about:blank"></iframe>
+  </section>
+  <!-- 간단 오행: free, no sign-in. The same page is the standalone site at
+       /ohaeng; ?embed=1 hides its own header and hands language and track
+       playback to this document (setLang / playTrack messages). -->
+  <section id="pageOhaeng" class="hidden" style="position:relative;width:100%;height:var(--h-inner-page);overflow:hidden">
+    <iframe id="ohaengFrame" title="간단 오행" style="width:100%;height:100%;border:none" src="about:blank"></iframe>
   </section>
   </div>
 
@@ -2064,29 +2072,29 @@ function akashicUserPayload() {
 }
 
 function showPage(which){
-  const pages = ['pageLibrary', 'pageGenerator', 'pageAkashic', 'pageCe5', 'pageCosmic', 'pageBiofield'];
-  const map   = { lib: 0, gen: 1, akashic: 2, ce5: 3, cosmic: 4, biofield: 5 };
+  const pages = ['pageLibrary', 'pageGenerator', 'pageAkashic', 'pageCe5', 'pageCosmic', 'pageBiofield', 'pageOhaeng'];
+  const map   = { lib: 0, gen: 1, akashic: 2, ce5: 3, cosmic: 4, biofield: 5, ohaeng: 6 };
   const idx   = map[which] ?? 0;
   pages.forEach((p, i) => {
     const el = document.getElementById(p);
     if (el) el.classList.toggle('hidden', i !== idx);
   });
 
-  // 'akashic' and 'biofield' are two sub-pages of ONE tab, so the tab bar and
-  // the page wrapper are driven separately from the page list above.
-  const inInsight = (which === 'akashic' || which === 'biofield');
+  // 'akashic', 'biofield' and 'ohaeng' are sub-pages of ONE tab, so the tab
+  // bar and the page wrapper are driven separately from the page list above.
+  const inInsight = (which === 'akashic' || which === 'biofield' || which === 'ohaeng');
   const wrap = document.getElementById('pageInsight');
   if (wrap) wrap.classList.toggle('hidden', !inInsight);
 
   const tabFor = { lib: 'tabLibrary', gen: 'tabGenerator', akashic: 'tabInsight',
-                   ce5: 'tabCe5', cosmic: 'tabCosmic', biofield: 'tabInsight' };
+                   ce5: 'tabCe5', cosmic: 'tabCosmic', biofield: 'tabInsight', ohaeng: 'tabInsight' };
   const activeTab = tabFor[which] || 'tabLibrary';
   ['tabLibrary', 'tabGenerator', 'tabInsight', 'tabCe5', 'tabCosmic'].forEach((t) => {
     const el = document.getElementById(t);
     if (el) el.classList.toggle('active', t === activeTab);
   });
   if (inInsight) {
-    [['subTabAkashic', 'akashic'], ['subTabBiofield', 'biofield']].forEach(([id, key]) => {
+    [['subTabAkashic', 'akashic'], ['subTabBiofield', 'biofield'], ['subTabOhaeng', 'ohaeng']].forEach(([id, key]) => {
       const el = document.getElementById(id);
       if (!el) return;
       const on = (which === key);
@@ -2137,6 +2145,14 @@ function showPage(which){
       fr.addEventListener('load', () => {
         try { fr.contentWindow.postMessage({ type: 'setLang', lang: LANG }, '*'); } catch(_){}
       }, { once: true });
+    }
+  }
+  // 간단 오행 iframe 최초 로드. It asks for the language itself (requestLang)
+  // once loaded, and setLang below keeps it in step afterwards.
+  if (which === 'ohaeng') {
+    const fr = document.getElementById('ohaengFrame');
+    if (fr && (fr.src === 'about:blank' || !fr.src || fr.src.endsWith('about:blank'))) {
+      fr.src = '/ohaeng?embed=1&lang=' + LANG;
     }
   }
   // Biofeedback iframe 최초 로드 + 언어/구독상태 초기화
@@ -2273,10 +2289,11 @@ document.addEventListener('click', (e) => {
     }
   }
 });
-// The 분석 tab holds two features with DIFFERENT entitlements — Soul Code is
-// Pro, Biofeedback only needs an account — so the gate cannot live on the tab.
-// Opening the tab lands on whichever sub-tab the user can actually use: a free
-// signed-in user gets Biofeedback rather than an upgrade wall on arrival.
+// The 분석 tab holds three features with DIFFERENT entitlements — Soul Code is
+// Pro, Biofeedback only needs an account, 간단 오행 needs nothing — so the gate
+// cannot live on the tab. Opening the tab lands on whichever sub-tab the user
+// can actually use: a signed-out visitor gets 간단 오행 rather than a sign-in
+// wall, a free signed-in user gets Biofeedback rather than an upgrade wall.
 function _openAkashic() {
   if (typeof SUB !== 'undefined' && !SUB.canUseAkashic()) {
     SUB.showUpgradePrompt('akashic'); return false;
@@ -2288,12 +2305,13 @@ function _openBiofield() {
   showPage('biofield'); return true;
 }
 $('#tabInsight').addEventListener('click',()=>{
-  if (!_requireLoginOrPrompt()) return;
+  if (!window.APP_USER) { showPage('ohaeng'); return; }
   const akashicOk = (typeof SUB === 'undefined') || SUB.canUseAkashic();
   if (akashicOk) showPage('akashic'); else showPage('biofield');
 });
 $('#subTabAkashic').addEventListener('click', _openAkashic);
 $('#subTabBiofield').addEventListener('click', _openBiofield);
+$('#subTabOhaeng').addEventListener('click', () => showPage('ohaeng'));
 $('#tabCe5').addEventListener('click',()=>{
   if (typeof SUB !== 'undefined' && !SUB.canUseGuidedMeditation()) {
     SUB.showUpgradePrompt('guided_meditation'); return;
@@ -2364,6 +2382,11 @@ function _applyLangChange(newLang) {
   const bioFr = document.getElementById('biofieldFrame');
   if (bioFr && bioFr.contentWindow) {
     bioFr.contentWindow.postMessage({ type: 'setLang', lang: LANG }, '*');
+  }
+  // 간단 오행 iframe 언어 동기
+  const ohFr = document.getElementById('ohaengFrame');
+  if (ohFr && ohFr.contentWindow) {
+    ohFr.contentWindow.postMessage({ type: 'setLang', lang: LANG }, location.origin);
   }
 
   // ✅ 언어 토글은 현재 화면을 유지한다.
