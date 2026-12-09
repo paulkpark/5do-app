@@ -2,17 +2,27 @@
    Computation lives in ohaeng-core.js; the pillars and planets come from
    Soul Code's saju-data.js / vedic-data.js. This file is words and DOM.
 
-   Runs two ways:
+   Runs three ways:
    - standalone at /ohaeng (its own header, language toggle, CTA to the app)
-   - inside 5do.html's 분석 tab as an iframe (?embed=1): the parent owns the
+   - inside 5do.html's 분석 tab (?embed=1, SAME origin): the parent owns the
      language (postMessage setLang) and plays tracks (postMessage playTrack).
+   - inside another site, e.g. 5dhealing.co.kr (?embed=1, OTHER origin): no
+     header, but tracks open the app in a new tab, and the page reports its
+     height ('5do-ohaeng:height') so the host can size the iframe to fit
+     instead of showing a scrollbox. Only a height and a scroll hint cross
+     that boundary — never anything typed.
 
    Nothing typed here leaves the device. The last input is kept in
    localStorage so a returning visitor doesn't retype a birth date. */
 (function () {
   'use strict';
   var Core = window.OhaengCore;
-  var EMBED = /[?&]embed=1\b/.test(location.search) || window.self !== window.top;
+  var FRAMED = window.self !== window.top;
+  // Same-origin parent = the 5DO app itself. Reading parent.location throws
+  // across origins, which is exactly the test we want.
+  var IN_APP = FRAMED && (function () { try { return window.parent.location.origin === location.origin; } catch (_) { return false; } })();
+  var EMBED = IN_APP || (FRAMED && /[?&]embed=1\b/.test(location.search));
+  var FOREIGN = EMBED && !IN_APP;
   var STORE = '5do_ohaeng_input_v1';
   var META_URL = 'https://xdjgumqdwedgzwqturcx.supabase.co/storage/v1/object/public/media/meta.json';
   var APP_URL = 'https://www.5do.app/';
@@ -216,7 +226,7 @@
     return LANG === 'ko' ? tr[2] : tr[3];
   }
   function trackButton(tr) {
-    var label = EMBED ? t('listen') : t('openApp');
+    var label = IN_APP ? t('listen') : t('openApp');
     return '<button class="track" type="button" data-folder="' + esc(tr[0]) + '" data-file="' + esc(tr[1]) + '">' +
       '<span class="track-play" aria-hidden="true">▶</span><span class="track-name">' + esc(trackTitle(tr)) + '</span>' +
       '<span class="track-cta">' + label + '</span></button>';
@@ -289,7 +299,7 @@
     render();
     $('#form').hidden = true; $('#hero').hidden = true;
     $('#result').hidden = false;
-    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    toTop();
   }
 
   // ── render ─────────────────────────────────────────────────────
@@ -371,13 +381,13 @@
     h += '<p class="disclaimer">' + t('disclaimer') + '</p>';
     h += '<div class="actions"><button type="button" class="btn btn-ghost" id="again">' + t('again') + '</button>' +
       '<button type="button" class="btn btn-ghost" id="share">' + t('share') + '</button>' +
-      (EMBED ? '' : '<a class="btn btn-primary" href="' + APP_URL + '">' + t('openApp') + '</a>') + '</div>';
+      (IN_APP ? '' : '<a class="btn btn-primary" href="' + APP_URL + '"' + (FOREIGN ? ' target="_blank" rel="noopener"' : '') + '>' + t('openApp') + '</a>') + '</div>';
 
     $('#result').innerHTML = h;
     requestAnimationFrame(function () { $('#result').classList.add('in'); });
     $('#again').addEventListener('click', function () {
       $('#result').hidden = true; $('#result').classList.remove('in'); $('#form').hidden = false; $('#hero').hidden = false;
-      window.scrollTo({ top: 0 });
+      toTop();
     });
     $('#share').addEventListener('click', share);
     Array.prototype.forEach.call(document.querySelectorAll('.track'), function (b) {
@@ -386,11 +396,33 @@
   }
 
   function playTrack(folder, file) {
-    if (EMBED && window.parent) {
+    if (IN_APP) {
       window.parent.postMessage({ type: 'playTrack', folder: folder, file: file }, location.origin);
+    } else if (FOREIGN) {
+      window.open(APP_URL, '_blank', 'noopener');   // keep the host page; no track deep link yet
     } else {
-      location.href = APP_URL;   // the app has no track deep link yet
+      location.href = APP_URL;
     }
+  }
+
+  // Scroll to the top of the reading. Inside a host site the iframe is sized
+  // to its content, so scrolling inside it does nothing — ask the host.
+  function toTop() {
+    var smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    if (FOREIGN) { try { window.parent.postMessage({ type: '5do-ohaeng:top' }, '*'); } catch (_) {} }
+  }
+
+  // Report content height to a foreign host (see the snippet in
+  // docs/ohaeng-embed.md). '*' is fine: a pixel height is all it carries.
+  function reportHeight() {
+    if (!FOREIGN) return;
+    // body, not documentElement: the root's scrollHeight is never less than
+    // the iframe's own height, so the frame could grow but never shrink back.
+    var h = Math.ceil(document.body.getBoundingClientRect().height);
+    if (h === reportHeight.last) return;
+    reportHeight.last = h;
+    try { window.parent.postMessage({ type: '5do-ohaeng:height', height: h }, '*'); } catch (_) {}
   }
 
   function share() {
@@ -422,6 +454,8 @@
 
   function init() {
     if (EMBED) document.documentElement.classList.add('embed');
+    if (FOREIGN) document.documentElement.classList.add('foreign');
+    if (FOREIGN) Array.prototype.forEach.call(document.querySelectorAll('footer a'), function (x) { x.target = '_blank'; x.rel = 'noopener'; });
     initForm();
     applyLang();
     loadMeta();
@@ -432,7 +466,12 @@
       if (e.origin !== location.origin) return;
       if (e.data && e.data.type === 'setLang') setLang(e.data.lang);
     });
-    if (EMBED && window.parent) { try { window.parent.postMessage({ type: 'requestLang' }, location.origin); } catch (_) {} }
+    if (IN_APP) { try { window.parent.postMessage({ type: 'requestLang' }, location.origin); } catch (_) {} }
+    if (FOREIGN) {
+      if (window.ResizeObserver) new ResizeObserver(reportHeight).observe(document.body);
+      window.addEventListener('load', reportHeight);
+      reportHeight();
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();

@@ -12,9 +12,9 @@
 <meta name="theme-color" content="#060A12"/>
 <link rel="canonical" href="https://www.5do.app/ohaeng"/>
 <link rel="icon" href="/icons/5do-icon-192.png"/>
-<!-- The 5DO palette (declarations only). This page is both a standalone
-     site and an <iframe> in 5do.html's 분석 tab, so it must look like the
-     app in both places. -->
+<!-- The 5DO palette (declarations only). This page is a standalone site,
+     an <iframe> in 5do.html's 분석 tab, and an <iframe> on partner sites
+     (5dhealing.co.kr), so it must look like the app in every place. -->
 <link rel="stylesheet" href="/css/tokens.css">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
@@ -35,6 +35,9 @@
   .lang-pick button[aria-pressed="true"]{background:var(--tint);color:var(--primary)}
   .embed .top{display:none}
   .embed body{padding-top:var(--s-4)}
+  /* Inside a host site the iframe takes our height, so nothing may depend on
+     the iframe's own height — 100vh there would only ever let it grow. */
+  .foreign body{min-height:0;background:var(--bg);border-radius:var(--r-lg)}
 
   .hero{margin:var(--s-2) 0 var(--s-5)}
   .hero h1{font-size:var(--t-display);font-weight:800;letter-spacing:-.8px;line-height:1.2;margin-bottom:var(--s-2)}
@@ -143,6 +146,7 @@
   footer{margin-top:var(--s-6);text-align:center;font-size:var(--t-caption);color:var(--text-tertiary)}
   footer a{color:var(--text-secondary)}
   .embed footer{display:none}
+  .embed.foreign footer{display:block;margin-top:var(--s-4)}
 
   @media (prefers-reduced-motion: reduce){
     #result,.bar-fill,.btn{transition:none}
