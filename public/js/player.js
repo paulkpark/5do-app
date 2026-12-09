@@ -27,8 +27,10 @@
     const timeTot = document.getElementById('timeTot');
     if(!bar || !fill) return;
 
+    let dragging = false;
+
     player.addEventListener('timeupdate', () => {
-      if(!player.duration) return;
+      if(!player.duration || dragging) return;
       const pct = (player.currentTime / player.duration) * 100;
       fill.style.width = pct + '%';
       if(thumb) thumb.style.left = pct + '%';
@@ -41,12 +43,43 @@
       if(timeTot) timeTot.textContent = window.formatTime(player.duration);
     });
 
-    bar.addEventListener('click', (e) => {
-      if(!player.duration) return;
+    // Tap or drag to seek (mouse, touch, pen). Before this there was only a
+    // click handler, so a finger drag did nothing — or scrolled the page.
+    // While dragging only the visuals move; the seek happens once on release,
+    // so a streamed track doesn't fire a range request per pixel.
+    const pctAt = (clientX) => {
       const rect = bar.getBoundingClientRect();
-      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      player.currentTime = pct * player.duration;
+      return rect.width ? Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) : 0;
+    };
+    const paint = (pct) => {
+      fill.style.width = (pct * 100) + '%';
+      if(thumb) thumb.style.left = (pct * 100) + '%';
+      if(timeNow) timeNow.textContent = window.formatTime(pct * player.duration);
+    };
+    let lastPct = 0;
+    bar.addEventListener('pointerdown', (e) => {
+      if(!player.duration || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault();
+      dragging = true;
+      bar.classList.add('dragging');
+      try { bar.setPointerCapture(e.pointerId); } catch(_) {}
+      lastPct = pctAt(e.clientX);
+      paint(lastPct);
     });
+    bar.addEventListener('pointermove', (e) => {
+      if(!dragging) return;
+      lastPct = pctAt(e.clientX);
+      paint(lastPct);
+    });
+    const finish = (commit) => {
+      if(!dragging) return;
+      dragging = false;
+      bar.classList.remove('dragging');
+      if(commit && player.duration) player.currentTime = lastPct * player.duration;
+    };
+    bar.addEventListener('pointerup', (e) => { lastPct = pctAt(e.clientX); finish(true); });
+    bar.addEventListener('pointercancel', () => finish(true));
+    bar.addEventListener('lostpointercapture', () => finish(true));
   }
 
   // ── Play/Pause icon sync ───────────────────────────────────────

@@ -31,8 +31,16 @@
   position: relative; height: 5px; background: var(--wash);
   border-radius: var(--r-pill); cursor: pointer; margin-bottom: 8px;
   transition: height .15s;
+  /* the finger owns horizontal drags here, not page scroll */
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.progress-bar:hover { height: 7px; }
+/* The bar is 5px; this invisible band makes the grab target ~44px tall. */
+.progress-bar::before {
+  content: ''; position: absolute; left: -8px; right: -8px; top: -20px; bottom: -20px;
+}
+.progress-bar:hover, .progress-bar.dragging { height: 7px; }
+.progress-bar.dragging .progress-fill { transition: none; }
 .progress-fill {
   position: absolute; left: 0; top: 0; height: 100%;
   background: linear-gradient(90deg, var(--primary), var(--secondary));
@@ -44,7 +52,10 @@
   background: var(--text-primary); box-shadow: 0 0 8px var(--primary);
   left: 0%; opacity: 0; transition: opacity .15s;
 }
-.progress-bar:hover .progress-thumb { opacity: 1; }
+.progress-bar:hover .progress-thumb, .progress-bar.dragging .progress-thumb { opacity: 1; }
+/* touch screens have no hover — keep the knob visible so it reads as draggable */
+@media (hover: none) { .progress-thumb { opacity: 1; } }
+.progress-bar.dragging .progress-thumb { width: 18px; height: 18px; }
 .progress-time {
   display: flex; justify-content: space-between;
   /* Was 11px rgba(160,190,220,.4) — 2.5:1 on --bg, against a 4.5:1 minimum.
@@ -167,7 +178,7 @@
 #libPlayerView .status-meta { max-width: 520px; width: 100%; }
 #libPlayerView #metaDesc { display: none; }
 #libPlayerView .playerbar { display: flex; flex-direction: column; align-items: center; width: 100%; }
-#libPlayerView .progress-wrap { width: min(320px, 46vw); }
+#libPlayerView .progress-wrap { width: min(416px, 60vw); } /* was min(320px, 46vw); +30% for easier dragging */
 #libPlayerView .controls { justify-content: center; }
 
 /* Osc */
