@@ -153,6 +153,14 @@
              track: ['Nature_Resonance', 'Water_Consciousness.mp3', '물의 의식', 'Water Consciousness'] }
   };
 
+  // 5D Healing's own element symbols (design/symbols/elements, 256px cut-downs).
+  function symImg(src, cls) {
+    return '<img class="sym' + (cls ? ' ' + cls : '') + '" src="' + src + '" alt="" aria-hidden="true" width="256" height="256" decoding="async">';
+  }
+  function sym(e, cls) { return symImg('/assets/ohaeng/' + e + '.png', cls); }
+  // 5D Healing's own chakra symbols (design/symbols/chakras, chakra1 = root … chakra7 = crown).
+  function chSym(n, cls) { return symImg('/assets/chakra/chakra' + n + '.png', cls); }
+
   // The ten day masters (일간), by stem index.
   var STEM_IMAGE = [
     { ko: '큰 나무', en: 'a tall tree', d: { ko: '곧고 우직하게 위로 자라며, 한번 정한 방향을 오래 밀고 갑니다.', en: 'Grows straight and steady, and keeps to a direction once chosen.' } },
@@ -323,7 +331,7 @@
     h += '</div></section>';
 
     // essence
-    h += '<section class="card essence" style="--el:' + dmEl.color + '"><div class="essence-icon" aria-hidden="true">' + dmEl.icon + '</div><div>' +
+    h += '<section class="card essence" style="--el:' + dmEl.color + '"><div class="essence-icon">' + sym(dm.element) + '</div><div>' +
       '<p class="card-kicker">' + t('essence') + '</p>' +
       '<h2 class="essence-title">' + dm.hanja + ' · ' + (dm.yang ? t('yang') : t('yin')) + (LANG === 'en' ? ' ' : '') + elName(dm.element) + ' — ' + esc(L(img)) + '</h2>' +
       '<p class="muted">' + esc(L(img.d)) + '</p><p class="muted small">' + esc(L(dmEl.nature)) + '</p></div></section>';
@@ -334,7 +342,7 @@
     Core.ELEMENTS.forEach(function (e) {
       var x = ELEMENT[e], n = f.counts[e], w = max ? Math.max(n ? 8 : 0, n / max * 100) : 0;
       var badge = n === 0 ? '<span class="badge badge-none">' + t('none') + '</span>' : (n >= 3 ? '<span class="badge badge-many">' + t('many') + '</span>' : '');
-      h += '<div class="bar-row"><span class="bar-label"><span aria-hidden="true">' + x.icon + '</span> ' + (LANG === 'ko' ? x.ko : x.en) + badge + '</span>' +
+      h += '<div class="bar-row"><span class="bar-label">' + sym(e, 'sym-sm') + ' ' + (LANG === 'ko' ? x.ko : x.en) + badge + '</span>' +
         '<span class="bar-track"><span class="bar-fill" style="--w:' + w + '%;background:' + x.color + '"></span></span>' +
         '<span class="bar-val">' + t('count')(n) + ' · ' + f.percent[e] + '%</span></div>';
     });
@@ -343,7 +351,7 @@
     // needed element
     var ne = ELEMENT[f.needed];
     var why = f.counts[f.needed] === 0 ? t('needWhyMissing') : (f.strong ? t('needWhyStrong') : t('needWhyWeak'));
-    h += '<section class="card need" style="--el:' + ne.color + '"><p class="need-icon" aria-hidden="true">' + ne.icon + '</p>' +
+    h += '<section class="card need" style="--el:' + ne.color + '"><div class="need-icon">' + sym(f.needed) + '</div>' +
       '<h2 class="need-title">' + t('needTitle')(elName(f.needed)) + '</h2><p class="muted small center">' + why + '</p>' +
       '<h3 class="sub">' + t('brings') + '</h3><ul class="list">' + L(ne.brings).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
       '<h3 class="sub">' + t('daily') + '</h3><dl class="facts">';
@@ -354,9 +362,9 @@
     if (c) {
       var A = CHAKRA[c.archetype], G = CHAKRA[c.growth];
       h += '<section class="card chakra"><div class="card-head"><h2 class="card-title">' + t('chakraTitle') + '</h2><span class="tag">' + t('chakraSub') + '</span></div>';
-      h += '<div class="arch" style="--ch:' + A.color + '"><p class="card-kicker">' + t('archetype') + '</p>' +
+      h += '<div class="arch" style="--ch:' + A.color + '"><div class="arch-sym">' + chSym(A.n) + '</div><div><p class="card-kicker">' + t('archetype') + '</p>' +
         '<h3 class="arch-name">' + esc(L(A.arch)) + '</h3><p class="arch-sub">' + A.n + '. ' + esc(L(A)) + ' · ' + A.sa + '</p>' +
-        '<p class="muted">' + esc(L(A.desc)) + '</p></div><div class="chakra-bars">';
+        '<p class="muted">' + esc(L(A.desc)) + '</p></div></div><div class="chakra-bars">';
       c.chakras.slice().reverse().forEach(function (k) {
         var C = CHAKRA[k.key];
         var who = k.planets.length ? k.planets.map(function (p) {
@@ -364,14 +372,14 @@
           return t('planet')[p] + ' ' + t('dignity')[g.dignity] + (g.notes.indexOf('combust') >= 0 ? ' · ' + t('combust') : '');
         }).join(' / ') : t('evenness');
         h += '<div class="ch-row' + (k.key === c.archetype ? ' is-lead' : '') + (k.key === c.growth ? ' is-grow' : '') + '">' +
-          '<span class="ch-dot" style="background:' + C.color + '"></span>' +
+          '<span class="ch-ic">' + chSym(C.n, 'sym-sm') + '</span>' +
           '<span class="ch-name">' + esc(L(C)) + '<small>' + esc(who) + '</small></span>' +
           '<span class="bar-track"><span class="bar-fill" style="--w:' + k.score + '%;background:' + C.color + '"></span></span>' +
           '<span class="bar-val">' + k.score + '</span></div>';
       });
       h += '</div>';
-      h += '<div class="grow" style="--ch:' + G.color + '"><p class="card-kicker">' + t('growthTitle') + '</p>' +
-        '<h3 class="grow-name">' + G.n + '. ' + esc(L(G)) + ' <span class="muted">' + G.sa + '</span></h3>' +
+      h += '<div class="grow" style="--ch:' + G.color + '"><div class="grow-head"><div class="grow-sym">' + chSym(G.n) + '</div><div><p class="card-kicker">' + t('growthTitle') + '</p>' +
+        '<h3 class="grow-name">' + G.n + '. ' + esc(L(G)) + ' <span class="muted">' + G.sa + '</span></h3></div></div>' +
         '<p class="muted">' + esc(L(G.grow)) + '</p>' + trackButton(G.track) + '</div>';
       if (!c.hasTime) h += '<p class="note">' + t('noTimeChakra') + '</p>';
       h += '<details class="how"><summary>' + t('how') + '</summary>' + t('howBody').map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</details>';
