@@ -287,7 +287,7 @@ const I18N = {
     'tab.ce5':'Guided Meditation',
     'tab.cosmic':'Cosmic Monitor',
     'tab.biofield':'Biofeedback',
-    'tab.ohaeng':'Five Elements',
+    'tab.ohaeng':'5 Elements',
     'tab.insight':'Analysis',
     'tab.libraryShort':'Tracks',
     'tab.generatorShort':'Generator',

@@ -75,7 +75,7 @@
       evenness: '고른 정도 · 평균',
     },
     en: {
-      title: 'Five Elements', heroTitle: 'Your Five Elements & Chakra Balance',
+      title: '5 Elements', heroTitle: 'Your 5 Elements & Chakra Balance',
       heroSub: 'From your birth date: how the five elements are spread through your Korean saju chart, and your chakra balance read through Vedic astrology. Free, and nothing you enter leaves this device.',
       name: 'Name', namePh: 'Optional', cal: 'Calendar', solar: 'Solar', lunar: 'Lunar', leap: 'Leap month',
       birth: 'Date of birth', y: 'Year', m: 'Month', d: 'Day', time: 'Time of birth', unknown: 'Unknown',
@@ -444,7 +444,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.lang-pick button'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG ? 'true' : 'false');
     });
-    document.title = (LANG === 'ko' ? '간단 오행 · 차크라 밸런스 — 5DO' : 'Five Elements & Chakra Balance — 5DO');
+    document.title = (LANG === 'ko' ? '간단 오행 · 차크라 밸런스 — 5DO' : '5 Elements & Chakra Balance — 5DO');
     render();
   }
   function setLang(l) {

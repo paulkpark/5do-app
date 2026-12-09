@@ -33,7 +33,11 @@
   .lang-pick{display:flex;gap:2px;padding:3px;border-radius:var(--r-pill);background:var(--glass);border:1px solid var(--glass-border)}
   .lang-pick button{min-width:var(--tap);min-height:32px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--text-secondary);font-size:var(--t-caption);font-weight:600;cursor:pointer}
   .lang-pick button[aria-pressed="true"]{background:var(--tint);color:var(--primary)}
-  .embed .top{display:none}
+  /* Embedded (the 분석 tab, partner sites): no brand — the host already says
+     where you are — but keep the language toggle. In the app it switches
+     this tab only; the app's own toggle still drives it via setLang. */
+  .embed .brand{display:none}
+  .embed .top{justify-content:flex-end;margin-bottom:var(--s-2)}
   .embed body{padding-top:var(--s-4)}
   /* Inside a host site the iframe takes our height, so nothing may depend on
      the iframe's own height — 100vh there would only ever let it grow. */

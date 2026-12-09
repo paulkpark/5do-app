@@ -1065,12 +1065,12 @@
        the tab; each sub-tab keeps its own. See the handlers in showPage(). -->
   <div id="pageInsight" class="hidden">
     <div class="inner-tabs" role="tablist" aria-label="분석">
+      <button id="subTabOhaeng" class="inner-tab" role="tab" aria-selected="false"
+              aria-controls="pageOhaeng" data-i18n="tab.ohaeng">간단 오행</button>
       <button id="subTabAkashic" class="inner-tab active" role="tab" aria-selected="true"
               aria-controls="pageAkashic" data-i18n="tab.akashic">소울 코드</button>
       <button id="subTabBiofield" class="inner-tab" role="tab" aria-selected="false"
               aria-controls="pageBiofield" data-i18n="tab.biofield">바이오피드백</button>
-      <button id="subTabOhaeng" class="inner-tab" role="tab" aria-selected="false"
-              aria-controls="pageOhaeng" data-i18n="tab.ohaeng">간단 오행</button>
     </div>
   <section id="pageAkashic" class="hidden" style="position:relative;width:100%;height:var(--h-inner-page);overflow:hidden">
     <iframe id="akashicFrame" allow="autoplay; fullscreen" style="width:100%;height:100%;border:none" src="about:blank"></iframe>
